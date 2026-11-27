@@ -1,0 +1,130 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecalho {
+  padding: 0.5rem;
+  background-color: #323232;
+}
+
+.cabecalho h1 {
+  margin: 0;
+  padding: 0;
+  color: #fff;
+}
+
+main {
+  flex: 1;
+}
+
+.acordes {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.acorde {
+  padding: 0.5rem 1rem;
+  background-color: #323232;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.acorde:hover {
+  background-color: #444;
+}
+
+.tipos-acordes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem auto;
+  padding: 0 1rem;
+  max-width: 900px;
+}
+
+.tipo-acorde {
+  padding: 0.5rem 1rem;
+  background-color: #323232;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tipo-acorde:hover {
+  background-color: #444;
+}
+
+.posicao-acorde {
+  width: 100%;
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  text-align: center;
+}
+
+.posicao-acorde h3 {
+  width: 100%;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.braco {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1000px;
+  aspect-ratio: 1898 / 333;
+  background-image: url("../images/braco.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.corda {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 25%;
+}
+
+.traste {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 14px;
+  color: #fff;
+}
+
+.nota {
+  min-width: 25px;
+  text-align: center;
+  border-radius: 50%;
+  background-color: #FF7F7F;
+}
+
+.rodape {
+  padding: 0.5rem;
+  background-color: #323232;
+  color: #fff;
+  text-align: center;
+}
