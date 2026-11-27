@@ -16,7 +16,9 @@
 }
 
 .cabecalho h1 {
-  margin: 0;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
   padding: 0;
   color: #fff;
 }
@@ -119,7 +121,7 @@ main {
   min-width: 25px;
   text-align: center;
   border-radius: 50%;
-  background-color: #FF7F7F;
+  background-color: #ff7f7f;
 }
 
 .rodape {
