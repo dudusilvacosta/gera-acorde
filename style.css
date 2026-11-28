@@ -1,0 +1,224 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecalho {
+  padding: 0.5rem;
+  background-color: #323232;
+}
+
+.cabecalho h1 {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0;
+  color: #fff;
+}
+
+main {
+  flex: 1;
+}
+
+/* ==========================================
+   CONFIGURAÇÃO DO INSTRUMENTO
+========================================== */
+
+.instrumento {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.instrumento label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #323232;
+}
+
+.instrumento select {
+  min-width: 160px;
+  padding: 0.6rem 2rem 0.6rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #fff;
+  color: #323232;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.instrumento select:hover {
+  border-color: #777;
+}
+
+.instrumento select:focus {
+  border-color: #323232;
+  box-shadow: 0 0 0 2px rgba(50, 50, 50, 0.15);
+}
+
+/* ==========================================
+   BOTÕES DOS ACORDES
+========================================== */
+
+.acordes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.acorde {
+  padding: 0.5rem 1rem;
+  background-color: #323232;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.acorde:hover {
+  background-color: #444;
+}
+
+.tipos-acordes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem auto;
+  padding: 0 1rem;
+  max-width: 900px;
+}
+
+.tipo-acorde {
+  padding: 0.5rem 1rem;
+  background-color: #323232;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tipo-acorde:hover {
+  background-color: #444;
+}
+
+/* ==========================================
+   POSIÇÕES DOS ACORDES
+========================================== */
+
+.posicao-acorde {
+  width: 100%;
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  text-align: center;
+}
+
+.posicao-acorde h3 {
+  width: 100%;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.banjo {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1000px;
+  aspect-ratio: 2172 / 433;
+  background-image: url("../banjo.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.violao {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1000px;
+  aspect-ratio: 2172 / 433;
+  background-image: url("../violao.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.corda {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 25%;
+}
+
+.traste {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  color: #05072d;
+}
+
+.nota {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: #fece02;
+}
+
+/* ==========================================
+   RODAPÉ
+========================================== */
+
+.rodape {
+  padding: 0.5rem;
+  background-color: #323232;
+  color: #fff;
+  text-align: center;
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 600px) {
+  .instrumento {
+    gap: 0.5rem;
+  }
+
+  .instrumento select {
+    min-width: 130px;
+  }
+
+  .posicao-acorde {
+    padding: 0 0.5rem;
+  }
+
+  .nota {
+    width: 21px;
+    height: 21px;
+    font-size: 12px;
+  }
+}
