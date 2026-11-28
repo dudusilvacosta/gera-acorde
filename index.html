@@ -3,8 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gerador de acordes</title>
-    <link rel="stylesheet" href="./style.css" />
+
+    <title>Gerador de Acordes</title>
+
+    <link rel="stylesheet" href="./css/style.css" />
   </head>
 
   <body>
@@ -14,11 +16,11 @@
       </header>
 
       <main>
-        <!-- SELEÇÃO DO INSTRUMENTO -->
-        <div class="instrumento">
-          <label for="numeroCordas">Número de cordas:</label>
+        <!-- INSTRUMENTO -->
+        <fieldset class="instrumento">
+          <legend>Instrumento</legend>
 
-          <select id="numeroCordas" v-model.number="numeroSelecionado">
+          <select v-model.number="numeroSelecionado">
             <option
               v-for="numero in numeroDeCordas"
               :key="numero.id"
@@ -28,9 +30,7 @@
             </option>
           </select>
 
-          <label for="afinacao">Afinação:</label>
-
-          <select id="afinacao" v-model="afinacaoSelecionada">
+          <select v-model="afinacaoSelecionada">
             <option
               v-for="afinacao in afinacoesDisponiveis"
               :key="afinacao.id"
@@ -39,66 +39,122 @@
               {{ afinacao.nome }}
             </option>
           </select>
-        </div>
+        </fieldset>
 
-        <!-- NOTAS FUNDAMENTAIS -->
-        <div class="acordes">
+        <!-- FUNDAMENTAIS -->
+        <fieldset class="fundamentais">
+          <legend>Fundamental</legend>
+
           <button
             class="acorde"
             v-for="acorde in acordes"
             :key="acorde"
+            :class="{ selecionado: acordeSelecionado === acorde }"
             @click="acordeSelecionado = acorde"
           >
             {{ acorde }}
           </button>
-        </div>
+        </fieldset>
 
         <!-- TIPOS DE ACORDES -->
-        <div class="tipos-acordes">
+        <fieldset class="tipos-acordes">
+          <legend>Tipo de acorde</legend>
+
           <button
             class="tipo-acorde"
             v-for="tipo in tiposAcordes"
             :key="tipo"
+            :class="{ selecionado: tipoSelecionado === tipo }"
             @click="tipoSelecionado = tipo"
           >
             {{ tipo }}
           </button>
-        </div>
+        </fieldset>
 
-        <!-- POSIÇÕES DOS ACORDES -->
-        <div
-          class="posicao-acorde"
-          v-for="(posicao, index) in posicoesAcorde"
-          :key="posicao.chave"
-        >
-          <h3>
-            {{ nomeAcorde }} - Posição {{ index + 1 }}
-          </h3>
+        <!-- RESUMO -->
+        <section class="resumo">
+          <h2>{{ nomeAcorde }}</h2>
 
-          <div class="banjo">
+          <p>Notas do acorde: {{ notasDoAcorde.join(' - ') }}</p>
+        </section>
+
+        <!-- RESULTADOS -->
+        <section class="resultados">
+          <h2>Posições recomendadas</h2>
+
+          <p v-if="posicoesVisiveis.length === 0" class="sem-resultados">
+            Nenhuma posição encontrada.
+          </p>
+
+          <div
+            class="posicao-acorde"
+            v-for="(posicao, index) in posicoesVisiveis"
+            :key="posicao.chave"
+          >
+            <h3>{{ nomeAcorde }} - Posição {{ index + 1 }}</h3>
+
+            <p>Baixo: {{ posicao.notaBaixo }}</p>
+
+            <!-- DIAGRAMA -->
             <div
-              class="corda"
-              v-for="(corda, cordaIndex) in posicao.cordas"
-              :key="cordaIndex"
-              :style="{
-                top: cordaIndex * (75 / (posicao.cordas.length - 1)) + '%'
-              }"
+              class="diagrama"
+              :class="posicao.cordas.length === 4 ? 'banjo' : 'violao'"
             >
               <div
-                class="traste"
-                v-for="(nota, trasteIndex) in corda"
-                :key="trasteIndex"
-                :style="{ left: posicoes[trasteIndex] + '%' }"
+                class="corda"
+                v-for="(corda, cordaIndex) in posicao.cordas"
+                :key="cordaIndex"
+                :style="{
+                top: cordaIndex * (75 / (posicao.cordas.length - 1)) + '%'
+              }"
               >
-                <span v-if="nota" class="nota">{{ nota }}</span>
+                <!-- INDICADOR X / O -->
+                <span
+                  class="indicador-corda"
+                  :class="{
+                  abafada: posicao.notas[cordaIndex] === null,
+                  solta: posicao.trastes[cordaIndex] === 0
+                }"
+                >
+                  {{ posicao.notas[cordaIndex] === null ? 'X' : '' }}
+                </span>
+
+                <!-- NOTAS -->
+                <div
+                  class="traste"
+                  v-for="(nota, trasteIndex) in corda"
+                  :key="trasteIndex"
+                  :style="{
+                  left: (trasteIndex / 12) * 97 + '%'
+                }"
+                >
+                  <span v-if="nota" class="nota">
+                    {{ nota }}
+
+                    <span
+                      v-if="
+                      posicao.digitacao &&
+                      posicao.digitacao[cordaIndex] &&
+                      posicao.digitacao[cordaIndex][trasteIndex]
+                    "
+                      class="dedo"
+                    >
+                      {{ posicao.digitacao[cordaIndex][trasteIndex] }}
+                    </span>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <p v-if="posicoesAcorde.length === 0">
-          Nenhuma posição encontrada.
-        </p>
+          <!-- MOSTRAR MAIS -->
+          <button
+            v-if="posicoesVisiveis.length < resultadosFiltrados.length"
+            @click="mostrarMais"
+          >
+            Mostrar mais posições
+          </button>
+        </section>
       </main>
 
       <footer class="rodape">
@@ -110,511 +166,6 @@
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
-    <script>
-      const { createApp, ref, computed, watch } = Vue;
-
-      createApp({
-        setup() {
-          const ano = new Date().getFullYear();
-
-          // ==========================================
-          // 1. NOTAS MUSICAIS
-          // ==========================================
-
-          const notas = [
-            "C", "C#", "D", "D#", "E", "F",
-            "F#", "G", "G#", "A", "A#", "B"
-          ];
-
-          // ==========================================
-          // 2. ACORDES DISPONÍVEIS
-          // ==========================================
-
-          const acordes = [
-            "C", "C#/Db", "D", "D#/Eb", "E", "F",
-            "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B"
-          ];
-
-          // ==========================================
-          // 3. TIPOS DE ACORDES
-          // ==========================================
-
-          const tiposAcordes = [
-            "maj",
-            "m",
-            "dim",
-            "aug",
-            "sus2",
-            "sus4",
-            "7sus4",
-            "6",
-            "m6",
-            "7",
-            "maj7",
-            "m7",
-            "m(maj7)",
-            "m7b5",
-            "dim7",
-            "7b5",
-            "7#5",
-            "add9",
-            "m(add9)",
-            "5"
-          ];
-
-          // ==========================================
-          // 4. FÓRMULAS DOS ACORDES
-          // ==========================================
-
-          const intervalosAcordes = {
-            maj: [0, 4, 7],
-            m: [0, 3, 7],
-            dim: [0, 3, 6],
-            aug: [0, 4, 8],
-
-            sus2: [0, 2, 7],
-            sus4: [0, 5, 7],
-            "7sus4": [0, 5, 7, 10],
-
-            6: [0, 4, 7, 9],
-            m6: [0, 3, 7, 9],
-
-            7: [0, 4, 7, 10],
-            maj7: [0, 4, 7, 11],
-            m7: [0, 3, 7, 10],
-            "m(maj7)": [0, 3, 7, 11],
-            m7b5: [0, 3, 6, 10],
-            dim7: [0, 3, 6, 9],
-
-            "7b5": [0, 4, 6, 10],
-            "7#5": [0, 4, 8, 10],
-
-            add9: [0, 2, 4, 7],
-            "m(add9)": [0, 2, 3, 7],
-
-            5: [0, 7]
-          };
-
-          // ==========================================
-          // 5. AFINAÇÕES DOS INSTRUMENTOS
-          // ==========================================
-
-          // As notas são cadastradas da corda mais
-          // grave para a corda mais aguda.
-
-          const afinacoes = [
-            // CAVAQUINHO
-            {
-              id: "cav-dgbd",
-              nome: "Cavaquinho - D G B D",
-              cordas: ["D", "G", "B", "D"]
-            },
-            {
-              id: "cav-dgbe",
-              nome: "Cavaquinho - D G B E",
-              cordas: ["D", "G", "B", "E"]
-            },
-            {
-              id: "cav-ggbd",
-              nome: "Cavaquinho - G G B D",
-              cordas: ["G", "G", "B", "D"]
-            },
-
-            // UKULELE
-            {
-              id: "uke-gcea",
-              nome: "Ukulele - G C E A",
-              cordas: ["G", "C", "E", "A"]
-            },
-            {
-              id: "uke-adfb",
-              nome: "Ukulele - A D F# B",
-              cordas: ["A", "D", "F#", "B"]
-            },
-
-            // BANJO
-            {
-              id: "banjo-cgbd",
-              nome: "Banjo - C G B D",
-              cordas: ["C", "G", "B", "D"]
-            },
-            {
-              id: "banjo-dgbe",
-              nome: "Banjo - D G B E",
-              cordas: ["D", "G", "B", "E"]
-            },
-            {
-              id: "banjo-gdae",
-              nome: "Banjo - G D A E",
-              cordas: ["G", "D", "A", "E"]
-            },
-            {
-              id: "banjo-cgda",
-              nome: "Banjo tenor - C G D A",
-              cordas: ["C", "G", "D", "A"]
-            },
-
-            // BAIXO
-            {
-              id: "baixo-eadg",
-              nome: "Baixo - E A D G",
-              cordas: ["E", "A", "D", "G"]
-            },
-
-            // BANDOLIM
-            {
-              id: "bandolim-gdae",
-              nome: "Bandolim - G D A E",
-              cordas: ["G", "D", "A", "E"]
-            },
-
-            // VIOLINO
-            {
-              id: "violino-gdae",
-              nome: "Violino - G D A E",
-              cordas: ["G", "D", "A", "E"]
-            },
-
-            // VIOLA CLÁSSICA
-            {
-              id: "viola-cgda",
-              nome: "Viola clássica - C G D A",
-              cordas: ["C", "G", "D", "A"]
-            },
-
-            // VIOLONCELO
-            {
-              id: "cello-cgda",
-              nome: "Violoncelo - C G D A",
-              cordas: ["C", "G", "D", "A"]
-            },
-
-            // VIOLÃO
-            {
-              id: "violao-standard",
-              nome: "Violão - E A D G B E",
-              cordas: ["E", "A", "D", "G", "B", "E"]
-            },
-            {
-              id: "violao-drop-d",
-              nome: "Violão - Drop D",
-              cordas: ["D", "A", "D", "G", "B", "E"]
-            }
-          ];
-
-          // ==========================================
-          // 6. SELECT DE QUANTIDADE DE CORDAS
-          // ==========================================
-
-          const numeroDeCordas = [
-            { id: 4, nome: "4 cordas" },
-            { id: 6, nome: "6 cordas" }
-          ];
-
-          const numeroSelecionado = ref(4);
-
-          // ==========================================
-          // 7. SELECT DE AFINAÇÃO
-          // ==========================================
-
-          const afinacaoSelecionada = ref("cav-dgbd");
-
-          const afinacoesDisponiveis = computed(() => {
-            return afinacoes.filter(
-              afinacao =>
-                afinacao.cordas.length === numeroSelecionado.value
-            );
-          });
-
-          // Quando mudar a quantidade de cordas,
-          // seleciona a primeira afinação compatível.
-
-          watch(numeroSelecionado, () => {
-            afinacaoSelecionada.value =
-              afinacoesDisponiveis.value[0]?.id || "";
-          });
-
-          // ==========================================
-          // 8. CONVERSÃO DAS NOTAS
-          // ==========================================
-
-          function obterIndiceNota(nota) {
-            const equivalencias = {
-              Db: "C#",
-              Eb: "D#",
-              Gb: "F#",
-              Ab: "G#",
-              Bb: "A#"
-            };
-
-            nota = equivalencias[nota] || nota;
-
-            return notas.indexOf(nota);
-          }
-
-          // ==========================================
-          // 9. CORDAS DINÂMICAS
-          // ==========================================
-
-          const cordas = computed(() => {
-            const afinacao = afinacoes.find(
-              item => item.id === afinacaoSelecionada.value
-            );
-
-            if (!afinacao) {
-              return [];
-            }
-
-            // Inverte para exibir a corda mais aguda
-            // na parte superior do diagrama.
-
-            return [...afinacao.cordas]
-              .reverse()
-              .map(notaInicial => {
-                const indiceInicial = obterIndiceNota(notaInicial);
-
-                return Array.from({ length: 13 }, (_, traste) => {
-                  return notas[(indiceInicial + traste) % 12];
-                });
-              });
-          });
-
-          // ==========================================
-          // 10. POSIÇÕES HORIZONTAIS DO BRAÇO
-          // ==========================================
-
-          const posicoes = [
-            0.7, 7, 17, 26.5, 35.5, 44,
-            52.5, 60.5, 68.5, 76.5, 84, 91, 97.6
-          ];
-
-          // ==========================================
-          // 11. SELEÇÕES DO USUÁRIO
-          // ==========================================
-
-          const acordeSelecionado = ref("C");
-          const tipoSelecionado = ref("maj");
-
-          // ==========================================
-          // 12. NOTA FUNDAMENTAL
-          // ==========================================
-
-          const fundamental = computed(() => {
-            const nota = acordeSelecionado.value.split("/")[0];
-
-            return obterIndiceNota(nota);
-          });
-
-          // ==========================================
-          // 13. NOME DO ACORDE
-          // ==========================================
-
-          const nomeAcorde = computed(() => {
-            const fundamental = acordeSelecionado.value.split("/")[0];
-
-            const tipo =
-              tipoSelecionado.value === "maj"
-                ? ""
-                : tipoSelecionado.value;
-
-            return `${fundamental}${tipo}`;
-          });
-
-          // ==========================================
-          // 14. NOTAS QUE FORMAM O ACORDE
-          // ==========================================
-
-          const notasDoAcorde = computed(() => {
-            const intervalos = intervalosAcordes[tipoSelecionado.value];
-
-            if (!intervalos || fundamental.value < 0) {
-              return [];
-            }
-
-            return intervalos.map(intervalo => {
-              return (fundamental.value + intervalo) % 12;
-            });
-          });
-
-          // ==========================================
-          // 15. GERAÇÃO DAS POSIÇÕES DOS ACORDES
-          // ==========================================
-
-          const posicoesAcorde = computed(() => {
-            const notasPermitidas = notasDoAcorde.value;
-            const raiz = fundamental.value;
-            const cordasAtuais = cordas.value;
-
-            if (
-              notasPermitidas.length === 0 ||
-              cordasAtuais.length === 0
-            ) {
-              return [];
-            }
-
-            // Casas válidas de cada corda.
-
-            const possibilidades = cordasAtuais.map(corda => {
-              const casasValidas = [];
-
-              corda.forEach((nota, traste) => {
-                const indiceNota = obterIndiceNota(nota);
-
-                if (notasPermitidas.includes(indiceNota)) {
-                  casasValidas.push({
-                    traste,
-                    nota,
-                    indiceNota
-                  });
-                }
-              });
-
-              return casasValidas;
-            });
-
-            // Se alguma corda não tiver possibilidades,
-            // não há combinação possível.
-
-            if (possibilidades.some(lista => lista.length === 0)) {
-              return [];
-            }
-
-            const resultados = [];
-            const combinacoesEncontradas = new Set();
-
-            const limiteResultados = 300;
-
-            // ======================================
-            // 16. COMBINAÇÃO DAS CORDAS
-            // ======================================
-
-            function gerarCombinacoes(indice, combinacao) {
-              // Evita processamento desnecessário.
-              if (resultados.length >= limiteResultados) {
-                return;
-              }
-
-              // Todas as cordas foram analisadas.
-              if (indice === cordasAtuais.length) {
-                const trastes = combinacao.map(item => item.traste);
-
-                const menorTraste = Math.min(...trastes);
-                const maiorTraste = Math.max(...trastes);
-
-                // Limita a distância entre as casas.
-                if (maiorTraste - menorTraste > 4) {
-                  return;
-                }
-
-                const notasUtilizadas = new Set(
-                  combinacao.map(item => item.indiceNota)
-                );
-
-                // Exige a presença da fundamental.
-                if (!notasUtilizadas.has(raiz)) {
-                  return;
-                }
-
-                // Exige todas as notas da fórmula.
-                const acordeCompleto = notasPermitidas.every(nota =>
-                  notasUtilizadas.has(nota)
-                );
-
-                if (!acordeCompleto) {
-                  return;
-                }
-
-                // Evita combinações repetidas.
-                const chave = trastes.join("-");
-
-                if (combinacoesEncontradas.has(chave)) {
-                  return;
-                }
-
-                combinacoesEncontradas.add(chave);
-
-                // Monta o diagrama.
-                const cordasPosicao = cordasAtuais.map(
-                  (corda, cordaIndex) => {
-                    return corda.map((nota, traste) => {
-                      return combinacao[cordaIndex].traste === traste
-                        ? nota
-                        : "";
-                    });
-                  }
-                );
-
-                resultados.push({
-                  chave,
-                  trastes,
-                  notas: combinacao.map(item => item.nota),
-                  menorTraste,
-                  maiorTraste,
-                  cordas: cordasPosicao
-                });
-
-                return;
-              }
-
-              // Percorre as possibilidades da corda atual.
-              for (const opcao of possibilidades[indice]) {
-                if (resultados.length >= limiteResultados) {
-                  break;
-                }
-
-                gerarCombinacoes(
-                  indice + 1,
-                  [...combinacao, opcao]
-                );
-              }
-            }
-
-            // Inicia a busca.
-            gerarCombinacoes(0, []);
-
-            // ======================================
-            // 17. ORDENAÇÃO DAS POSIÇÕES
-            // ======================================
-
-            resultados.sort((a, b) => {
-              if (a.menorTraste !== b.menorTraste) {
-                return a.menorTraste - b.menorTraste;
-              }
-
-              return a.maiorTraste - b.maiorTraste;
-            });
-
-            return resultados;
-          });
-
-          // ==========================================
-          // 18. VARIÁVEIS DISPONÍVEIS NO HTML
-          // ==========================================
-
-          return {
-            ano,
-
-            acordes,
-            tiposAcordes,
-
-            numeroDeCordas,
-            numeroSelecionado,
-
-            afinacoesDisponiveis,
-            afinacaoSelecionada,
-
-            cordas,
-            posicoes,
-
-            acordeSelecionado,
-            tipoSelecionado,
-
-            nomeAcorde,
-            notasDoAcorde,
-            posicoesAcorde
-          };
-        }
-      }).mount("#app");
-    </script>
+    <script type="module" src="./js/app.js"></script>
   </body>
 </html>

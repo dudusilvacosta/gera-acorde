@@ -1,0 +1,358 @@
+/* RESET */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #323232;
+  background-color: #f5f5f5;
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+  padding: 0.75rem;
+  background-color: #323232;
+}
+
+.cabecalho h1 {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  color: #fff;
+}
+
+/* CONTEÚDO */
+
+main {
+  flex: 1;
+  width: 100%;
+  padding-bottom: 1rem;
+}
+
+/* FIELDSETS */
+
+fieldset {
+  width: calc(100% - 2rem);
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+fieldset legend {
+  padding: 0 0.75rem;
+  margin-left: 0.5rem;
+  color: #323232;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* INSTRUMENTO */
+
+.instrumento {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.instrumento select {
+  min-width: 160px;
+  padding: 0.6rem 2rem 0.6rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #fff;
+  color: #323232;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.instrumento select:focus {
+  border-color: #323232;
+  box-shadow: 0 0 0 2px rgba(50, 50, 50, 0.15);
+}
+
+/* FUNDAMENTAIS E TIPOS */
+
+.fundamentais,
+.tipos-acordes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.acorde,
+.tipo-acorde {
+  padding: 0.5rem 1rem;
+  background-color: #323232;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.acorde:hover,
+.tipo-acorde:hover {
+  background-color: #555;
+}
+
+.acorde.selecionado,
+.tipo-acorde.selecionado {
+  background-color: #fece02;
+  color: #323232;
+  font-weight: bold;
+}
+
+.acorde:focus-visible,
+.tipo-acorde:focus-visible {
+  outline: 2px solid #fece02;
+  outline-offset: 3px;
+}
+
+/* RESUMO */
+
+.resumo {
+  width: calc(100% - 2rem);
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.resumo h2 {
+  margin-bottom: 0.75rem;
+}
+
+.resumo p {
+  margin: 0.4rem 0;
+  font-size: 14px;
+}
+
+/* RESULTADOS */
+
+.resultados {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 0.5rem;
+}
+
+.resultados > h2 {
+  margin: 1.5rem 0;
+}
+
+.posicao-acorde {
+  width: 100%;
+  margin: 1.5rem auto 2.5rem;
+  padding: 1rem;
+  text-align: center;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.posicao-acorde h3 {
+  width: 100%;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.posicao-acorde p {
+  margin: 0.5rem 0;
+  font-size: 14px;
+  text-align: left;
+}
+
+.sem-resultados {
+  padding: 1rem;
+  text-align: center;
+  color: #777;
+}
+
+/* DIAGRAMAS */
+
+.diagrama {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  margin: 1rem auto;
+  padding-left: 30px;
+  box-sizing: border-box;
+}
+
+.banjo,
+.violao {
+  position: relative;
+  width: 100%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.banjo {
+  aspect-ratio: 2172 / 433;
+  background-image: url("../images/banjo.png");
+}
+
+.violao {
+  aspect-ratio: 1246 / 211;
+  background-image: url("../images/violao.png");
+}
+
+/* CORDAS */
+
+.corda {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 25%;
+}
+
+/* INDICADORES X E O */
+
+.indicador-corda {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 22px;
+  z-index: 5;
+}
+
+.indicador-corda.abafada {
+  color: #d32f2f;
+}
+
+.indicador-corda.solta {
+  color: #228b22;
+}
+
+/* TRASTES */
+
+.traste {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  color: #05072d;
+}
+
+/* NOTAS */
+
+.nota {
+  position: relative;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: #fece02;
+  color: #05072d;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 2;
+}
+
+/* DEDOS */
+
+.dedo {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  min-width: 15px;
+  height: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: #323232;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 1;
+  z-index: 3;
+}
+
+/* RODAPÉ */
+
+.rodape {
+  padding: 0.75rem;
+  background-color: #323232;
+  color: #fff;
+  text-align: center;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+  fieldset {
+    width: calc(100% - 1rem);
+    padding: 1rem 0.5rem;
+    margin: 1rem auto;
+  }
+
+  fieldset legend {
+    font-size: 0.9rem;
+  }
+
+  .instrumento {
+    gap: 0.5rem;
+  }
+
+  .instrumento select {
+    min-width: 130px;
+  }
+
+  .resumo {
+    width: calc(100% - 1rem);
+  }
+
+  .posicao-acorde {
+    padding: 0.5rem;
+  }
+
+  .nota {
+    width: 19px;
+    height: 19px;
+    font-size: 10px;
+  }
+
+  .dedo {
+    top: -7px;
+    right: -6px;
+    min-width: 12px;
+    height: 12px;
+    font-size: 8px;
+  }
+
+}
