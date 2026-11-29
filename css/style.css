@@ -141,7 +141,7 @@ fieldset legend {
 }
 
 .resumo h2 {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .resumo p {
@@ -211,12 +211,12 @@ fieldset legend {
 }
 
 .banjo {
-  aspect-ratio: 2172 / 433;
+  aspect-ratio: 2598 / 368;
   background-image: url("../images/banjo.png");
 }
 
 .violao {
-  aspect-ratio: 1246 / 211;
+  aspect-ratio: 1492 / 211;
   background-image: url("../images/violao.png");
 }
 
@@ -246,10 +246,6 @@ fieldset legend {
 
 .indicador-corda.abafada {
   color: #d32f2f;
-}
-
-.indicador-corda.solta {
-  color: #228b22;
 }
 
 /* TRASTES */

@@ -1,171 +1,122 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Gerador de Acordes</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <link rel="stylesheet" href="./css/style.css" />
-  </head>
+  <title>Gerador de Acordes</title>
 
-  <body>
-    <div id="app">
-      <header class="cabecalho">
-        <h1>Gerador de Acordes</h1>
-      </header>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
 
-      <main>
-        <!-- INSTRUMENTO -->
-        <fieldset class="instrumento">
-          <legend>Instrumento</legend>
+<body>
+  <div id="app">
+    <header class="cabecalho">
+      <h1>Gerador de Acordes</h1>
+    </header>
 
-          <select v-model.number="numeroSelecionado">
-            <option
-              v-for="numero in numeroDeCordas"
-              :key="numero.id"
-              :value="numero.id"
-            >
-              {{ numero.nome }}
-            </option>
-          </select>
+    <main>
+      <!-- INSTRUMENTO -->
+      <fieldset class="instrumento">
+        <legend>Instrumento</legend>
 
-          <select v-model="afinacaoSelecionada">
-            <option
-              v-for="afinacao in afinacoesDisponiveis"
-              :key="afinacao.id"
-              :value="afinacao.id"
-            >
-              {{ afinacao.nome }}
-            </option>
-          </select>
-        </fieldset>
+        <select v-model.number="numeroSelecionado">
+          <option v-for="numero in numeroDeCordas" :key="numero.id" :value="numero.id">
+            {{ numero.nome }}
+          </option>
+        </select>
 
-        <!-- FUNDAMENTAIS -->
-        <fieldset class="fundamentais">
-          <legend>Fundamental</legend>
+        <select v-model="afinacaoSelecionada">
+          <option v-for="afinacao in afinacoesDisponiveis" :key="afinacao.id" :value="afinacao.id">
+            {{ afinacao.nome }}
+          </option>
+        </select>
+      </fieldset>
 
-          <button
-            class="acorde"
-            v-for="acorde in acordes"
-            :key="acorde"
-            :class="{ selecionado: acordeSelecionado === acorde }"
-            @click="acordeSelecionado = acorde"
-          >
-            {{ acorde }}
-          </button>
-        </fieldset>
+      <!-- FUNDAMENTAIS -->
+      <fieldset class="fundamentais">
+        <legend>Fundamental</legend>
 
-        <!-- TIPOS DE ACORDES -->
-        <fieldset class="tipos-acordes">
-          <legend>Tipo de acorde</legend>
+        <button class="acorde" v-for="acorde in acordes" :key="acorde"
+          :class="{ selecionado: acordeSelecionado === acorde }" @click="acordeSelecionado = acorde">
+          {{ acorde }}
+        </button>
+      </fieldset>
 
-          <button
-            class="tipo-acorde"
-            v-for="tipo in tiposAcordes"
-            :key="tipo"
-            :class="{ selecionado: tipoSelecionado === tipo }"
-            @click="tipoSelecionado = tipo"
-          >
-            {{ tipo }}
-          </button>
-        </fieldset>
+      <!-- ACORDES -->
+      <fieldset class="tipos-acordes">
+        <legend>Acorde</legend>
 
-        <!-- RESUMO -->
-        <section class="resumo">
-          <h2>{{ nomeAcorde }}</h2>
+        <button class="tipo-acorde" v-for="tipo in tiposAcordes" :key="tipo"
+          :class="{ selecionado: tipoSelecionado === tipo }" @click="tipoSelecionado = tipo">
+          {{ tipo }}
+        </button>
+      </fieldset>
 
-          <p>Notas do acorde: {{ notasDoAcorde.join(' - ') }}</p>
-        </section>
+      <!-- RESUMO -->
+      <section class="resumo">
+        <h2>{{ nomeAcorde }}</h2>
 
-        <!-- RESULTADOS -->
-        <section class="resultados">
-          <h2>Posições recomendadas</h2>
+        <p>Notas do acorde: {{ notasDoAcorde.join(' - ') }}</p>
+      </section>
 
-          <p v-if="posicoesVisiveis.length === 0" class="sem-resultados">
-            Nenhuma posição encontrada.
-          </p>
+      <!-- RESULTADOS -->
+      <section class="resultados">
+        <h2>Posições recomendadas</h2>
 
-          <div
-            class="posicao-acorde"
-            v-for="(posicao, index) in posicoesVisiveis"
-            :key="posicao.chave"
-          >
-            <h3>{{ nomeAcorde }} - Posição {{ index + 1 }}</h3>
+        <p v-if="posicoesVisiveis.length === 0" class="sem-resultados">
+          Nenhuma posição encontrada.
+        </p>
 
-            <p>Baixo: {{ posicao.notaBaixo }}</p>
+        <div class="posicao-acorde" v-for="(posicao, index) in posicoesVisiveis" :key="posicao.chave">
+          <h3>{{ nomeAcorde }} - Posição {{ index + 1 }}</h3>
 
-            <!-- DIAGRAMA -->
-            <div
-              class="diagrama"
-              :class="posicao.cordas.length === 4 ? 'banjo' : 'violao'"
-            >
-              <div
-                class="corda"
-                v-for="(corda, cordaIndex) in posicao.cordas"
-                :key="cordaIndex"
-                :style="{
+          <p>Baixo: {{ posicao.notaBaixo }}</p>
+
+          <!-- DIAGRAMA -->
+          <div class="diagrama" :class="posicao.cordas.length === 4 ? 'banjo' : 'violao'">
+            <div class="corda" v-for="(corda, cordaIndex) in posicao.cordas" :key="cordaIndex" :style="{
                 top: cordaIndex * (75 / (posicao.cordas.length - 1)) + '%'
-              }"
-              >
-                <!-- INDICADOR X / O -->
-                <span
-                  class="indicador-corda"
-                  :class="{
+              }">
+              <!-- INDICADOR X / O -->
+              <span class="indicador-corda" :class="{
                   abafada: posicao.notas[cordaIndex] === null,
                   solta: posicao.trastes[cordaIndex] === 0
-                }"
-                >
-                  {{ posicao.notas[cordaIndex] === null ? 'X' : '' }}
-                </span>
+                }">
+                {{ posicao.notas[cordaIndex] === null ? 'X' : '' }}
+              </span>
 
-                <!-- NOTAS -->
-                <div
-                  class="traste"
-                  v-for="(nota, trasteIndex) in corda"
-                  :key="trasteIndex"
-                  :style="{
-                  left: (trasteIndex / 12) * 97 + '%'
-                }"
-                >
-                  <span v-if="nota" class="nota">
-                    {{ nota }}
+              <!-- NOTAS -->
+              <div class="traste" v-for="(nota, trasteIndex) in corda" :key="trasteIndex" :style="{left: posicoesTrastes[trasteIndex] + '%'}">
+                <span v-if="nota" class="nota">
+                  {{ nota }}
 
-                    <span
-                      v-if="
+                  <span v-if="
                       posicao.digitacao &&
                       posicao.digitacao[cordaIndex] &&
                       posicao.digitacao[cordaIndex][trasteIndex]
-                    "
-                      class="dedo"
-                    >
-                      {{ posicao.digitacao[cordaIndex][trasteIndex] }}
-                    </span>
+                    " class="dedo">
+                    {{ posicao.digitacao[cordaIndex][trasteIndex] }}
                   </span>
-                </div>
+                </span>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+    </main>
 
-          <!-- MOSTRAR MAIS -->
-          <button
-            v-if="posicoesVisiveis.length < resultadosFiltrados.length"
-            @click="mostrarMais"
-          >
-            Mostrar mais posições
-          </button>
-        </section>
-      </main>
+    <footer class="rodape">
+      <p>
+        &copy; {{ ano }} Gerador de Acordes. Todos os direitos reservados.
+      </p>
+    </footer>
+  </div>
 
-      <footer class="rodape">
-        <p>
-          &copy; {{ ano }} Gerador de Acordes. Todos os direitos reservados.
-        </p>
-      </footer>
-    </div>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
 
-    <script type="module" src="./js/app.js"></script>
-  </body>
 </html>

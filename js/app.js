@@ -71,8 +71,28 @@ createApp({
     });
 
     // Configurações
-    const maxFret = ref(12);
-    const maxSpan = ref(4);
+    const maxFret = ref(16);
+    const maxSpan = ref(5);
+
+    const posicoesTrastes = [
+      0.7, // 0 ok
+      6, // 1 ok
+      14.5, // 2 ok
+      21.9, // 3 ok
+      29.5, // 4
+      36.8, // 5 ok
+      43.8, // 6
+      50.8, // 7
+      57.5, // 8 ok
+      63.5, // 9 ok
+      70.5, // 10 ok
+      76.5, // 11
+      81.7, // 12
+      85.8, // 13
+      90, // 14
+      94.3, // 15
+      98.3, // 16
+    ];
 
     // A tela começa mostrando recomendações
     const categoria = ref("recomendadas");
@@ -105,16 +125,22 @@ createApp({
       }).length;
     });
 
-    // Filtros
+    // Filtros e ordenação
     const resultadosFiltrados = computed(() => {
       let lista = [...resultados.value];
 
+      // Categorias
       if (categoria.value === "executaveis") {
         lista = lista.filter((posicao) => posicao.executavel);
       }
 
       if (categoria.value === "recomendadas") {
         lista = lista.filter((posicao) => posicao.recomendavel);
+      }
+
+      if (categoria.value === "melhores") {
+        lista = lista.filter((posicao) => posicao.recomendavel);
+        lista = lista.slice(0, 10);
       }
 
       // Ordenação
@@ -129,9 +155,15 @@ createApp({
         lista.sort((a, b) => {
           return a.menorTraste - b.menorTraste || a.pontuacao - b.pontuacao;
         });
+      } else if (ordenacao.value === "musical") {
+        lista.sort((a, b) => a.pontuacao - b.pontuacao);
       } else {
         lista.sort((a, b) => {
-          return a.pontuacao - b.pontuacao;
+          return (
+            a.pontuacao +
+            a.pontuacaoErgonomica -
+            (b.pontuacao + b.pontuacaoErgonomica)
+          );
         });
       }
 
@@ -144,10 +176,6 @@ createApp({
     const posicoesVisiveis = computed(() => {
       return resultadosFiltrados.value.slice(0, quantidadeVisivel.value);
     });
-
-    function mostrarMais() {
-      quantidadeVisivel.value += 60;
-    }
 
     // Reinicia paginação ao alterar parâmetros
     watch(
@@ -189,7 +217,7 @@ createApp({
       posicoesVisiveis,
       quantidadeExecutaveis,
       quantidadeRecomendadas,
-      mostrarMais,
+      posicoesTrastes,
     };
   },
 }).mount("#app");
