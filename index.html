@@ -84,8 +84,6 @@
         <div class="posicao-acorde" v-for="(posicao, index) in posicoesVisiveis" :key="posicao.chave">
           <h3>{{ nomeAcorde }} - Posição {{ index + 1 }}</h3>
 
-          <p>Baixo: {{ posicao.notaBaixo }}</p>
-
           <!-- DIAGRAMA -->
           <div class="diagrama" :class="posicao.cordas.length === 4 ? 'banjo' : 'violao'">
             <div class="corda" v-for="(corda, cordaIndex) in posicao.cordas" :key="cordaIndex" :style="{
