@@ -72,7 +72,7 @@ createApp({
 
     // Configurações
     const maxFret = ref(16);
-    const maxSpan = ref(5);
+    const maxSpan = ref(7);
 
     const posicoesTrastes = [
       0.7, // 0 ok
@@ -129,7 +129,10 @@ createApp({
     const resultadosFiltrados = computed(() => {
       let lista = [...resultados.value];
 
-      // Categorias
+      // ====================================
+      // CATEGORIAS
+      // ====================================
+
       if (categoria.value === "executaveis") {
         lista = lista.filter((posicao) => posicao.executavel);
       }
@@ -140,31 +143,53 @@ createApp({
 
       if (categoria.value === "melhores") {
         lista = lista.filter((posicao) => posicao.recomendavel);
-        lista = lista.slice(0, 10);
       }
 
-      // Ordenação
+      // ====================================
+      // ORDENAÇÃO
+      // ====================================
+
       if (ordenacao.value === "facilidade") {
         lista.sort((a, b) => {
           return (
             a.pontuacaoErgonomica - b.pontuacaoErgonomica ||
-            a.pontuacao - b.pontuacao
+            a.pontuacao - b.pontuacao ||
+            a.pontuacaoDiversidade - b.pontuacaoDiversidade
           );
         });
       } else if (ordenacao.value === "regiao") {
         lista.sort((a, b) => {
-          return a.menorTraste - b.menorTraste || a.pontuacao - b.pontuacao;
-        });
-      } else if (ordenacao.value === "musical") {
-        lista.sort((a, b) => a.pontuacao - b.pontuacao);
-      } else {
-        lista.sort((a, b) => {
           return (
-            a.pontuacao +
-            a.pontuacaoErgonomica -
-            (b.pontuacao + b.pontuacaoErgonomica)
+            a.menorTraste - b.menorTraste ||
+            a.pontuacao - b.pontuacao ||
+            a.pontuacaoDiversidade - b.pontuacaoDiversidade
           );
         });
+      } else if (ordenacao.value === "musical") {
+        lista.sort((a, b) => {
+          return (
+            a.pontuacao - b.pontuacao ||
+            a.pontuacaoDiversidade - b.pontuacaoDiversidade
+          );
+        });
+      } else {
+        lista.sort((a, b) => {
+          const pontuacaoA =
+            a.pontuacao + a.pontuacaoErgonomica + a.pontuacaoDiversidade;
+
+          const pontuacaoB =
+            b.pontuacao + b.pontuacaoErgonomica + b.pontuacaoDiversidade;
+
+          return pontuacaoA - pontuacaoB;
+        });
+      }
+
+      // ====================================
+      // MELHORES RESULTADOS
+      // ====================================
+
+      if (categoria.value === "melhores") {
+        lista = lista.slice(0, 10);
       }
 
       return lista;

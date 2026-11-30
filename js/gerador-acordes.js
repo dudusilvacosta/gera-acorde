@@ -25,37 +25,29 @@ function identificarInversao(tipo, intervaloBaixo) {
   const tetrades = ["7", "maj7", "m7", "m(maj7)", "m7b5", "dim7", "7b5", "7#5"];
 
   if (triades.includes(tipo)) {
-    if (intervaloBaixo === 0) {
-      return "Posição fundamental";
-    }
+    if (intervaloBaixo === 0) return "Posição fundamental";
 
     if (intervaloBaixo === 3 || intervaloBaixo === 4) {
       return "Primeira inversão";
     }
 
-    if (intervaloBaixo === 6 || intervaloBaixo === 7 || intervaloBaixo === 8) {
+    if ([6, 7, 8].includes(intervaloBaixo)) {
       return "Segunda inversão";
     }
   }
 
   if (tetrades.includes(tipo)) {
-    if (intervaloBaixo === 0) {
-      return "Posição fundamental";
-    }
+    if (intervaloBaixo === 0) return "Posição fundamental";
 
     if (intervaloBaixo === 3 || intervaloBaixo === 4) {
       return "Primeira inversão";
     }
 
-    if (intervaloBaixo === 6 || intervaloBaixo === 7 || intervaloBaixo === 8) {
+    if ([6, 7, 8].includes(intervaloBaixo)) {
       return "Segunda inversão";
     }
 
-    if (
-      intervaloBaixo === 9 ||
-      intervaloBaixo === 10 ||
-      intervaloBaixo === 11
-    ) {
+    if ([9, 10, 11].includes(intervaloBaixo)) {
       return "Terceira inversão";
     }
   }
@@ -90,9 +82,6 @@ export function gerarAcordes({
   );
 
   // Cordas da mais aguda para a mais grave.
-  // A ordem física é preservada; o MIDI será usado
-  // somente para identificar a nota mais grave.
-
   const cordas = [...afinacao.cordas].reverse().map((corda) => {
     const indiceNotaBase = obterIndiceNota(corda.nota);
 
@@ -120,7 +109,7 @@ export function gerarAcordes({
   const combinacao = [];
   const quantidadeCordas = cordas.length;
 
-  // Notas possíveis nas cordas restantes
+  // Notas possíveis nas cordas restantes.
   const notasPossiveisRestantes = Array.from(
     { length: quantidadeCordas + 1 },
     () => new Set(),
@@ -139,34 +128,52 @@ export function gerarAcordes({
   const notasPresentes = new Set();
 
   function buscar(indice, menor, maior) {
-    // Todas as cordas foram analisadas
     if (indice === quantidadeCordas) {
       const tocadas = combinacao.filter(Boolean);
 
-      if (!tocadas.length) {
-        return;
+      if (!tocadas.length) return;
+
+      // ====================================
+      // VALIDAÇÃO DAS CORDAS TOCADAS
+      // ====================================
+
+      const primeiraTocada = combinacao.findIndex((item) => item !== null);
+
+      let ultimaTocada = -1;
+
+      for (let i = combinacao.length - 1; i >= 0; i--) {
+        if (combinacao[i] !== null) {
+          ultimaTocada = i;
+          break;
+        }
       }
 
-      // Fundamental obrigatória
-      if (!notasPresentes.has(raiz)) {
-        return;
-      }
-
-      // Verifica notas obrigatórias
-      for (const nota of notasObrigatorias) {
-        if (!notasPresentes.has(nota)) {
+      // Não permite cordas abafadas entre notas tocadas.
+      for (let i = primeiraTocada; i <= ultimaTocada; i++) {
+        if (combinacao[i] === null) {
           return;
         }
       }
 
+      // Fundamental obrigatória.
+      if (!notasPresentes.has(raiz)) return;
+
+      // ... CONTINUA TODO O RESTANTE DO SEU CÓDIGO ORIGINAL
+
+      // Fundamental obrigatória.
+      if (!notasPresentes.has(raiz)) return;
+
+      // Notas obrigatórias.
+      for (const nota of notasObrigatorias) {
+        if (!notasPresentes.has(nota)) return;
+      }
+
+      // Identificação única da posição.
       const chave = combinacao
         .map((item) => (item ? item.traste : "x"))
         .join("-");
 
-      // Evita combinações exatamente repetidas
-      if (resultadosUnicos.has(chave)) {
-        return;
-      }
+      if (resultadosUnicos.has(chave)) return;
 
       const quantidadeFundamentais = tocadas.filter(
         (item) => item.indiceNota === raiz,
@@ -192,7 +199,7 @@ export function gerarAcordes({
         (item) => item === null,
       ).length;
 
-      // Identifica a nota mais grave pela altura MIDI
+      // Identifica a nota mais grave pelo MIDI.
       const notaBaixo = tocadas.reduce((menor, atual) => {
         return atual.midi < menor.midi ? atual : menor;
       });
@@ -201,50 +208,67 @@ export function gerarAcordes({
 
       const inversao = identificarInversao(tipo, intervaloBaixo);
 
-      // Análise ergonômica
+      // Análise ergonômica.
       const ergonomia = analisarErgonomia(
         combinacao.map((item) => (item ? item.traste : null)),
       );
 
-      // Pontuação musical e ergonômica
+      // ====================================
+      // PONTUAÇÃO MUSICAL
+      // ====================================
+
       let pontuacao = 0;
 
+      // Omissão da quinta.
       if (quintaOmitida) {
-        pontuacao += 12;
+        pontuacao += 8;
       }
 
-      // Evita excesso de terças duplicadas
+      // Excesso de terças.
       if (quantidadeTercas > 1) {
-        pontuacao += (quantidadeTercas - 1) * 12;
+        pontuacao += (quantidadeTercas - 1) * 10;
       }
 
-      // Duplicação da fundamental pode ser útil
+      // Duplicação da fundamental.
       if (quantidadeFundamentais > 1) {
-        pontuacao -= (quantidadeFundamentais - 1) * 3;
+        pontuacao -= (quantidadeFundamentais - 1) * 4;
       }
 
-      // Duplicação de quinta não é tão penalizada
+      // Duplicação da quinta.
       if (quantidadeQuintas > 1) {
-        pontuacao += (quantidadeQuintas - 1) * 1;
+        pontuacao += (quantidadeQuintas - 1) * 2;
       }
 
-      // Penaliza cordas abafadas
-      pontuacao += quantidadeAbafadas * 15;
+      // Cordas abafadas.
+      pontuacao += quantidadeAbafadas * 10;
 
-      // Pequena preferência por cordas soltas
-      pontuacao -= quantidadeSoltas * 2;
+      // Cordas soltas.
+      pontuacao -= quantidadeSoltas * 3;
 
-      // Valor ergonômico já considera a região do braço
-      pontuacao += ergonomia.pontuacaoErgonomica;
-
-      // Preferência por baixo na fundamental
+      // Preferência por fundamental no baixo.
       if (intervaloBaixo === 0) {
-        pontuacao -= 4;
+        pontuacao -= 5;
       } else {
-        pontuacao += 3;
+        pontuacao += 2;
       }
 
-      // Montagem dos diagramas
+      // ====================================
+      // PONTUAÇÃO ERGONÔMICA
+      // ====================================
+
+      const abertura = ergonomia.abertura;
+
+      // A abertura é uma preferência, não uma
+      // condição para descartar a combinação.
+      const penalidadeAbertura = Math.max(0, abertura - maxSpan) * 8;
+
+      const pontuacaoErgonomica =
+        ergonomia.pontuacaoErgonomica + penalidadeAbertura;
+
+      // ====================================
+      // DIAGRAMA
+      // ====================================
+
       const cordasDiagrama = cordas.map((opcoes, cordaIndex) => {
         const selecionada = combinacao[cordaIndex];
 
@@ -259,13 +283,9 @@ export function gerarAcordes({
 
       const digitacaoTexto = combinacao
         .map((item, index) => {
-          if (!item) {
-            return "X";
-          }
+          if (!item) return "X";
 
-          if (item.traste === 0) {
-            return "0";
-          }
+          if (item.traste === 0) return "0";
 
           const dedo = ergonomia.digitacao[index]?.[item.traste];
 
@@ -273,13 +293,20 @@ export function gerarAcordes({
         })
         .join(" - ");
 
-      // Critério de recomendação
+      // ====================================
+      // CLASSIFICAÇÃO
+      // ====================================
+
       const recomendavel =
         ergonomia.executavel &&
-        quantidadeAbafadas === 0 &&
-        ergonomia.totalDedos <= 3 &&
-        (ergonomia.dificuldade === "Fácil" ||
-          ergonomia.dificuldade === "Intermediária");
+        ergonomia.totalDedos <= 4 &&
+        abertura <= 7 &&
+        ergonomia.pestanas <= 2 &&
+        quantidadeAbafadas <= 1;
+
+      // ====================================
+      // RESULTADO
+      // ====================================
 
       const resultado = {
         chave,
@@ -324,7 +351,9 @@ export function gerarAcordes({
 
         pontuacao,
 
-        pontuacaoErgonomica: ergonomia.pontuacaoErgonomica,
+        pontuacaoErgonomica,
+
+        pontuacaoDiversidade: 0,
 
         menorTraste: ergonomia.menorTraste,
 
@@ -336,7 +365,10 @@ export function gerarAcordes({
       return;
     }
 
-    // Poda da busca
+    // ====================================
+    // PODA MUSICAL
+    // ====================================
+
     for (const nota of notasObrigatorias) {
       if (
         !notasPresentes.has(nota) &&
@@ -346,20 +378,22 @@ export function gerarAcordes({
       }
     }
 
-    // Percorre as possibilidades da corda
+    // ====================================
+    // BUSCA DAS COMBINAÇÕES
+    // ====================================
+
     for (const opcao of cordas[indice]) {
       let novoMenor = menor;
       let novoMaior = maior;
 
       if (opcao && opcao.traste > 0) {
         novoMenor = Math.min(menor, opcao.traste);
-
         novoMaior = Math.max(maior, opcao.traste);
-
-        if (novoMaior - novoMenor > maxSpan) {
-          continue;
-        }
       }
+
+      // IMPORTANTE:
+      // Não descartamos mais posições pela abertura.
+      // Ela será avaliada na pontuação ergonômica.
 
       combinacao.push(opcao);
 
@@ -371,7 +405,7 @@ export function gerarAcordes({
 
       combinacao.pop();
 
-      // Recalcula as notas presentes
+      // Recalcula as notas presentes.
       notasPresentes.clear();
 
       combinacao.forEach((item) => {
@@ -384,16 +418,77 @@ export function gerarAcordes({
 
   buscar(0, Infinity, 0);
 
-  // Ordenação final
   resultados.push(...resultadosUnicos.values());
+
+  // ====================================
+  // ORDENAÇÃO MUSICAL E ERGONÔMICA
+  // ====================================
 
   resultados.sort((a, b) => {
     return (
-      a.pontuacao - b.pontuacao ||
-      a.pontuacaoErgonomica - b.pontuacaoErgonomica ||
-      a.menorTraste - b.menorTraste
+      a.pontuacao +
+      a.pontuacaoErgonomica -
+      (b.pontuacao + b.pontuacaoErgonomica)
     );
   });
 
+  // ====================================
+  // DIVERSIDADE DOS RESULTADOS
+  // ====================================
+
+  const anteriores = [];
+
+  for (const resultado of resultados) {
+    let penalidade = 0;
+
+    for (const anterior of anteriores) {
+      let iguais = 0;
+      let comparaveis = 0;
+
+      for (let i = 0; i < resultado.trastes.length; i++) {
+        const trasteAtual = resultado.trastes[i];
+        const trasteAnterior = anterior.trastes[i];
+
+        if (trasteAtual !== null && trasteAnterior !== null) {
+          comparaveis++;
+
+          if (trasteAtual === trasteAnterior) {
+            iguais++;
+          }
+        }
+      }
+
+      if (comparaveis === 0) continue;
+
+      const similaridade = iguais / comparaveis;
+
+      if (similaridade >= 0.85) {
+        penalidade += 25;
+      } else if (similaridade >= 0.7) {
+        penalidade += 12;
+      }
+    }
+
+    resultado.pontuacaoDiversidade = Math.min(penalidade, 50);
+
+    anteriores.push(resultado);
+  }
+
+  // ====================================
+  // ORDENAÇÃO FINAL
+  // ====================================
+  resultados.sort((a, b) => {
+    const pontuacaoA =
+      a.pontuacao + a.pontuacaoErgonomica + a.pontuacaoDiversidade;
+
+    const pontuacaoB =
+      b.pontuacao + b.pontuacaoErgonomica + b.pontuacaoDiversidade;
+
+    return (
+      pontuacaoA - pontuacaoB ||
+      a.menorTraste - b.menorTraste ||
+      a.maiorTraste - b.maiorTraste
+    );
+  });
   return resultados;
 }

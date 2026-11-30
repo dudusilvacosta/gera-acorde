@@ -15,11 +15,11 @@ export function analisarErgonomia(trastes) {
       executavel: true,
       dificuldade: "Fácil",
       pontuacaoErgonomica: 0,
-      digitacao
+      digitacao,
     };
   }
 
-  const casas = posicoes.map(p => p.traste);
+  const casas = posicoes.map((p) => p.traste);
 
   const menorTraste = Math.min(...casas);
   const maiorTraste = Math.max(...casas);
@@ -36,8 +36,8 @@ export function analisarErgonomia(trastes) {
    * em casas posteriores.
    */
   const cordasMenorCasa = posicoes
-    .filter(p => p.traste === menorTraste)
-    .map(p => p.corda)
+    .filter((p) => p.traste === menorTraste)
+    .map((p) => p.corda)
     .sort((a, b) => a - b);
 
   let pestanaFormada = false;
@@ -51,11 +51,7 @@ export function analisarErgonomia(trastes) {
     for (let corda = primeira; corda <= ultima; corda++) {
       const traste = trastes[corda];
 
-      if (
-        traste === null ||
-        traste === 0 ||
-        traste < menorTraste
-      ) {
+      if (traste === null || traste === 0 || traste < menorTraste) {
         podeFazerPestana = false;
         break;
       }
@@ -65,7 +61,7 @@ export function analisarErgonomia(trastes) {
       grupos.push({
         traste: menorTraste,
         cordas: cordasMenorCasa,
-        pestana: true
+        pestana: true,
       });
 
       pestanaFormada = true;
@@ -95,23 +91,20 @@ export function analisarErgonomia(trastes) {
    * Corda 2: dedo 4
    */
   const restantes = posicoes
-    .filter(p => {
+    .filter((p) => {
       if (!pestanaFormada) return true;
 
       return p.traste !== menorTraste;
     })
     .sort((a, b) => {
-      return (
-        a.traste - b.traste ||
-        b.corda - a.corda
-      );
+      return a.traste - b.traste || b.corda - a.corda;
     });
 
   for (const posicao of restantes) {
     grupos.push({
       traste: posicao.traste,
       cordas: [posicao.corda],
-      pestana: false
+      pestana: false,
     });
   }
 
@@ -129,35 +122,20 @@ export function analisarErgonomia(trastes) {
 
   const totalDedos = grupos.length;
 
-  const pestanas = grupos.filter(
-    grupo => grupo.pestana
-  ).length;
+  const pestanas = grupos.filter((grupo) => grupo.pestana).length;
 
-  const executavel =
-    totalDedos <= 4 &&
-    abertura <= 4;
+  const executavel = totalDedos <= 4 && abertura <= 7;
 
   let dificuldade = "Avançada";
 
-  if (
-    totalDedos <= 2 &&
-    abertura <= 1 &&
-    pestanas === 0
-  ) {
+  if (totalDedos <= 2 && abertura <= 2 && pestanas === 0) {
     dificuldade = "Fácil";
-  } else if (
-    totalDedos <= 3 &&
-    abertura <= 3 &&
-    pestanas <= 1
-  ) {
+  } else if (totalDedos <= 4 && abertura <= 4 && pestanas <= 1) {
     dificuldade = "Intermediária";
   }
 
   const pontuacaoErgonomica =
-    totalDedos * 15 +
-    abertura * 10 +
-    pestanas * 32 +
-    maiorTraste * 1.5;
+    totalDedos * 15 + abertura * 10 + pestanas * 32 + maiorTraste * 1.5;
 
   return {
     totalDedos,
@@ -168,6 +146,6 @@ export function analisarErgonomia(trastes) {
     executavel,
     dificuldade,
     pontuacaoErgonomica,
-    digitacao
+    digitacao,
   };
 }
