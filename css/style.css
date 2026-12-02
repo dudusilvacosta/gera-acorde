@@ -314,6 +314,13 @@ fieldset legend {
   z-index: 3;
 }
 
+.indicador-corda.solta { color: #16803c; }
+.carregar-mais {
+  display: block; margin: 1.5rem auto 2rem; padding: 0.7rem 1.25rem;
+  border: 0; border-radius: 5px; background: #323232; color: #fff; cursor: pointer;
+}
+.carregar-mais:hover { background: #555; }
+
 /* RODAPÉ */
 
 .rodape {
