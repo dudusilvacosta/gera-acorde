@@ -17,12 +17,6 @@ body {
   font-style: normal;
 }
 
-#app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
 /* CABEÇALHO */
 
 .cabecalho {
@@ -40,7 +34,7 @@ body {
 }
 
 .cabecalho h1 {
-  color: #fff;
+  color: #cecece;
 }
 
 .material-symbols-outlined {
@@ -52,9 +46,8 @@ body {
 /* CONTEÚDO */
 
 main {
-  flex: 1;
-  width: 100%;
-  padding-bottom: 1rem;
+  height: calc(100vh - 131px);
+  overflow: scroll;
 }
 
 /* FIELDSETS */
