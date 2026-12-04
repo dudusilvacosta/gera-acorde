@@ -1,155 +1,265 @@
-// Análise heurística de digitação.
-// Considera dedos individuais e pestanas possíveis em cordas consecutivas.
-// A análise não substitui a validação prática por um músico.
+// Análise heurística da digitação no braço.
+// A ordem de trastes recebida é a mesma do diagrama: corda aguda -> corda grave.
+// Cada grupo de cordas pressionadas na mesma casa só compartilha um dedo
+// quando forma um bloco contínuo (pestana ou meia-pestana).
 
-function listarPestanas(trastes) {
-  const candidatos = [];
-  const casas = [...new Set(trastes.filter(t => Number.isInteger(t) && t > 0))];
+function obterBlocosDaMesmaCasa(trastes) {
+  const blocos = [];
+  const casas = [...new Set(trastes.filter(t => Number.isInteger(t) && t > 0))]
+    .sort((a, b) => a - b);
 
   for (const casa of casas) {
     let inicio = -1;
-    for (let i = 0; i <= trastes.length; i++) {
-      const pertence = i < trastes.length && trastes[i] === casa;
-      if (pertence && inicio < 0) inicio = i;
-      if (!pertence && inicio >= 0) {
-        const fim = i - 1;
-        if (fim - inicio + 1 >= 2) {
-          candidatos.push({
-            casa,
-            cordas: Array.from({ length: fim - inicio + 1 }, (_, n) => inicio + n)
-          });
-        }
+
+    for (let corda = 0; corda <= trastes.length; corda++) {
+      const pertence = corda < trastes.length && trastes[corda] === casa;
+
+      if (pertence && inicio === -1) inicio = corda;
+
+      if (!pertence && inicio !== -1) {
+        const cordas = Array.from(
+          { length: corda - inicio },
+          (_, indice) => inicio + indice
+        );
+        blocos.push({ casa, cordas });
         inicio = -1;
       }
     }
   }
-  return candidatos;
+
+  return blocos;
 }
 
-function avaliarPlano(trastes, pestanasSelecionadas) {
-  const cobertas = new Set();
-  for (const p of pestanasSelecionadas) {
-    for (const corda of p.cordas) {
-      if (cobertas.has(corda)) return null;
-      cobertas.add(corda);
+// Gera maneiras de dividir um bloco contínuo. Um segmento com uma corda
+// usa um dedo individual; segmentos com duas ou mais cordas usam pestana.
+function dividirBloco(bloco) {
+  const resultados = [];
+
+  function visitar(posicao, grupos) {
+    if (posicao >= bloco.cordas.length) {
+      resultados.push(grupos);
+      return;
+    }
+
+    // Uma corda pressionada individualmente.
+    visitar(posicao + 1, [
+      ...grupos,
+      {
+        casa: bloco.casa,
+        cordas: [bloco.cordas[posicao]],
+        pestana: false
+      }
+    ]);
+
+    // Pestanas parciais ou completas sobre cordas consecutivas.
+    for (let fim = posicao + 2; fim <= bloco.cordas.length; fim++) {
+      visitar(fim, [
+        ...grupos,
+        {
+          casa: bloco.casa,
+          cordas: bloco.cordas.slice(posicao, fim),
+          pestana: true
+        }
+      ]);
     }
   }
 
-  const notasIndividuais = [];
-  trastes.forEach((traste, corda) => {
-    if (Number.isInteger(traste) && traste > 0 && !cobertas.has(corda)) {
-      notasIndividuais.push({ corda, traste });
-    }
-  });
-
-  const totalDedos = pestanasSelecionadas.length + notasIndividuais.length;
-  const digitacao = trastes.map(() => []);
-
-  // Cada pestana recebe um dedo. Os dedos restantes seguem da casa mais baixa
-  // para a mais alta, mantendo uma atribuição reproduzível.
-  let dedo = 1;
-  const pestanasOrdenadas = [...pestanasSelecionadas]
-    .sort((a, b) => a.casa - b.casa || a.cordas[0] - b.cordas[0]);
-
-  for (const p of pestanasOrdenadas) {
-    for (const corda of p.cordas) digitacao[corda][p.casa] = dedo;
-    dedo++;
-  }
-
-  notasIndividuais
-    .sort((a, b) => a.traste - b.traste || a.corda - b.corda)
-    .forEach(item => {
-      digitacao[item.corda][item.traste] = dedo++;
-    });
-
-  return { totalDedos, digitacao, pestanas: pestanasSelecionadas.length };
+  visitar(0, []);
+  return resultados;
 }
 
-export function analisarErgonomia(trastes, { maxSpan = 6 } = {}) {
-  const casas = trastes
-    .map((traste, corda) => ({ traste, corda }))
-    .filter(x => Number.isInteger(x.traste) && x.traste > 0);
+function calcularCruzamentos(grupos) {
+  let cruzamentos = 0;
 
-  const digitacaoVazia = trastes.map(() => []);
-  if (!casas.length) {
+  for (let i = 0; i < grupos.length; i++) {
+    for (let j = i + 1; j < grupos.length; j++) {
+      const a = grupos[i];
+      const b = grupos[j];
+      if (a.casa === b.casa) continue;
+
+      const menorCasa = a.casa < b.casa ? a : b;
+      const maiorCasa = a.casa < b.casa ? b : a;
+      const centroMenor = (menorCasa.cordas[0] + menorCasa.cordas.at(-1)) / 2;
+      const centroMaior = (maiorCasa.cordas[0] + maiorCasa.cordas.at(-1)) / 2;
+
+      // Quando o dedo da casa mais alta precisa ficar mais para o lado
+      // agudo do que o dedo da casa mais baixa, há uma inversão de ordem.
+      if (centroMenor > centroMaior) cruzamentos++;
+    }
+  }
+
+  return cruzamentos;
+}
+
+function montarPlano(gruposOriginais, quantidadeCordas) {
+  const grupos = [...gruposOriginais].sort((a, b) =>
+    a.casa - b.casa || a.cordas[0] - b.cordas[0]
+  );
+
+  if (grupos.length > 4) return null;
+
+  const digitacao = Array.from({ length: quantidadeCordas }, () => []);
+  const gruposComDedos = grupos.map((grupo, indice) => ({
+    ...grupo,
+    dedo: indice + 1
+  }));
+
+  for (const grupo of gruposComDedos) {
+    for (const corda of grupo.cordas) {
+      // Proteção: um dedo não pode cobrir duas posições diferentes na mesma
+      // corda, nem dois grupos podem reivindicar a mesma posição.
+      if (digitacao[corda][grupo.casa]) return null;
+      digitacao[corda][grupo.casa] = grupo.dedo;
+    }
+  }
+
+  const pestanas = gruposComDedos.filter(g => g.pestana).length;
+  const cruzamentos = calcularCruzamentos(gruposComDedos);
+  const extensaoPestanas = gruposComDedos
+    .filter(g => g.pestana)
+    .reduce((soma, g) => soma + Math.max(0, g.cordas.length - 2), 0);
+
+  // A pontuação prefere uma mão sem cruzamentos; depois considera o número
+  // de dedos e o esforço adicional de pestanas longas.
+  const custo =
+    gruposComDedos.length * 100 +
+    cruzamentos * 85 +
+    pestanas * 10 +
+    extensaoPestanas * 1.5;
+
+  return {
+    totalDedos: gruposComDedos.length,
+    digitacao,
+    pestanas,
+    cruzamentos,
+    custo,
+    gruposDedos: gruposComDedos.map(g => ({
+      dedo: g.dedo,
+      casa: g.casa,
+      cordas: [...g.cordas],
+      tipo: g.pestana ? "pestana" : "individual"
+    }))
+  };
+}
+
+function encontrarMelhorPlano(trastes) {
+  const blocos = obterBlocosDaMesmaCasa(trastes);
+  if (!blocos.length) {
     return {
-      totalDedos: 0, abertura: 0, menorTraste: 0, maiorTraste: 0,
-      pestanas: 0, executavel: true, recomendavel: true,
-      excepcional: false, dificuldade: "Fácil", pontuacaoErgonomica: 0,
-      digitacao: digitacaoVazia, usaPestana: false, estrategia: "sem pestana"
+      totalDedos: 0,
+      digitacao: trastes.map(() => []),
+      pestanas: 0,
+      cruzamentos: 0,
+      custo: 0,
+      gruposDedos: []
     };
   }
 
-  const valores = casas.map(x => x.traste);
+  const opcoesPorBloco = blocos.map(dividirBloco);
+  let melhor = null;
+
+  function combinar(indice, grupos) {
+    if (grupos.length > 4) return;
+
+    if (indice === opcoesPorBloco.length) {
+      const plano = montarPlano(grupos, trastes.length);
+      if (plano && (!melhor || plano.custo < melhor.custo)) melhor = plano;
+      return;
+    }
+
+    for (const opcao of opcoesPorBloco[indice]) {
+      combinar(indice + 1, [...grupos, ...opcao]);
+    }
+  }
+
+  combinar(0, []);
+  return melhor;
+}
+
+export function analisarErgonomia(trastes, { maxSpan = 6 } = {}) {
+  const casasPressionadas = trastes
+    .map((traste, corda) => ({ traste, corda }))
+    .filter(item => Number.isInteger(item.traste) && item.traste > 0);
+
+  const digitacaoVazia = trastes.map(() => []);
+
+  if (!casasPressionadas.length) {
+    return {
+      totalDedos: 0,
+      abertura: 0,
+      menorTraste: 0,
+      maiorTraste: 0,
+      pestanas: 0,
+      executavel: true,
+      recomendavel: true,
+      excepcional: false,
+      dificuldade: "Fácil",
+      pontuacaoErgonomica: 0,
+      digitacao: digitacaoVazia,
+      gruposDedos: [],
+      cruzamentos: 0,
+      distribuicaoValida: true,
+      usaPestana: false,
+      estrategia: "sem pestana"
+    };
+  }
+
+  const valores = casasPressionadas.map(item => item.traste);
   const menorTraste = Math.min(...valores);
   const maiorTraste = Math.max(...valores);
   const abertura = maiorTraste - menorTraste;
-
-  // Primeiro avalia sem pestana.
-  let melhor = avaliarPlano(trastes, []);
-  let melhorCusto = melhor.totalDedos * 100;
-
-  // Depois avalia todas as pestanas contíguas possíveis, inclusive quando
-  // elas podem tornar a execução mais natural mesmo sem serem obrigatórias.
-  const candidatas = listarPestanas(trastes);
-
-  function combinar(inicio, escolhidas, ocupadas) {
-    const plano = avaliarPlano(trastes, escolhidas);
-    if (plano && escolhidas.length) {
-      // Pestana tem custo moderado: só é preferida quando reduz dedos
-      // ou quando oferece uma solução equivalente com boa distribuição.
-      const custo = plano.totalDedos * 100 +
-        plano.pestanas * 18 +
-        escolhidas.reduce((s, p) => s + Math.max(0, p.cordas.length - 2) * 1.5, 0);
-      if (plano.totalDedos <= 4 && custo < melhorCusto) {
-        melhor = plano;
-        melhorCusto = custo;
-      }
-    }
-
-    for (let i = inicio; i < candidatas.length; i++) {
-      const p = candidatas[i];
-      if (p.cordas.some(c => ocupadas.has(c))) continue;
-      const novas = new Set(ocupadas);
-      p.cordas.forEach(c => novas.add(c));
-      combinar(i + 1, [...escolhidas, p], novas);
-    }
-  }
-  combinar(0, [], new Set());
+  const plano = encontrarMelhorPlano(trastes);
 
   const limiteNormal = Math.min(menorTraste > 9 ? 5 : 4, maxSpan);
-  const limiteExcepcional = menorTraste > 9 ? Math.min(6, maxSpan) : limiteNormal;
+  const limiteExcepcional = menorTraste > 9
+    ? Math.min(6, maxSpan)
+    : limiteNormal;
   const excepcional = abertura > limiteNormal && abertura <= limiteExcepcional;
   const aberturaAceitavel = abertura <= limiteExcepcional;
-  const executavel = melhor.totalDedos <= 4 && aberturaAceitavel;
+  const executavel = Boolean(plano) && plano.totalDedos <= 4 && aberturaAceitavel;
 
-  const usaPestana = melhor.pestanas > 0;
+  const totalDedos = plano?.totalDedos ?? 99;
+  const pestanas = plano?.pestanas ?? 0;
+  const cruzamentos = plano?.cruzamentos ?? 99;
+  const distribuicaoValida = Boolean(plano) && cruzamentos === 0;
+  const usaPestana = pestanas > 0;
+
   const pontuacaoErgonomica =
-    melhor.totalDedos * 12 +
+    totalDedos * 12 +
     abertura * 10 +
-    melhor.pestanas * 16 +
+    pestanas * 16 +
+    cruzamentos * 35 +
     Math.max(0, menorTraste - 1) * 0.6 +
     (excepcional ? 30 : 0);
 
   let dificuldade = "Avançada";
-  if (executavel && abertura <= 2 && melhor.totalDedos <= 2 && !usaPestana) {
+  if (
+    executavel && distribuicaoValida && abertura <= 2 &&
+    totalDedos <= 2 && !usaPestana
+  ) {
     dificuldade = "Fácil";
-  } else if (executavel && !excepcional && abertura <= limiteNormal) {
+  } else if (
+    executavel && distribuicaoValida && !excepcional &&
+    abertura <= limiteNormal
+  ) {
     dificuldade = "Intermediária";
   }
 
   return {
-    totalDedos: melhor.totalDedos,
+    totalDedos,
     abertura,
     menorTraste,
     maiorTraste,
-    pestanas: melhor.pestanas,
+    pestanas,
     executavel,
-    recomendavel: executavel && !excepcional,
+    recomendavel: executavel && distribuicaoValida && !excepcional,
     excepcional,
     dificuldade,
     pontuacaoErgonomica,
-    digitacao: melhor.digitacao,
+    digitacao: plano?.digitacao ?? digitacaoVazia,
+    gruposDedos: plano?.gruposDedos ?? [],
+    cruzamentos,
+    distribuicaoValida,
     usaPestana,
     estrategia: usaPestana ? "com pestana" : "sem pestana"
   };

@@ -176,6 +176,7 @@ export function gerarAcordes({
         todasCordasTocadas &&
         ergonomia.totalDedos <= 4 &&
         ergonomia.abertura <= aberturaMaxima &&
+        ergonomia.distribuicaoValida &&
         !ergonomia.excepcional;
 
       const cordasDiagrama = cordas.map((_, i) =>
@@ -211,6 +212,9 @@ export function gerarAcordes({
         dedos: ergonomia.totalDedos,
         abertura: ergonomia.abertura,
         pestanas: ergonomia.pestanas,
+        gruposDedos: ergonomia.gruposDedos,
+        cruzamentos: ergonomia.cruzamentos,
+        distribuicaoValida: ergonomia.distribuicaoValida,
         executavel: ergonomia.executavel,
         recomendavel,
         excepcional: ergonomia.excepcional,
@@ -268,7 +272,7 @@ export function gerarAcordes({
     a.cordasAbafadas - b.cordasAbafadas ||
     Number(a.excepcional) - Number(b.excepcional) ||
     a.dedos - b.dedos ||
-    Number(a.pestanas > 0) - Number(b.pestanas > 0) ||
+    Number(b.distribuicaoValida) - Number(a.distribuicaoValida) ||
     a.pontuacaoErgonomica - b.pontuacaoErgonomica ||
     a.pontuacao - b.pontuacao ||
     a.menorTraste - b.menorTraste
